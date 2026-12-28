@@ -183,8 +183,42 @@
 
   var hSlot = document.getElementById("site-header");
   var fSlot = document.getElementById("site-footer");
-  if (hSlot) hSlot.innerHTML = headerHTML;
-  if (fSlot) fSlot.innerHTML = footerHTML;
+  if (hSlot) hSlot.outerHTML = headerHTML;
+  if (fSlot) fSlot.outerHTML = footerHTML;
+
+  /* ---------- Header inteligente (sticky: oculta al bajar, reaparece al subir) ---------- */
+  var siteHeader = document.querySelector(".site-header");
+  if (siteHeader) {
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+    var updateHeader = function () {
+      var y = window.scrollY || 0;
+      var delta = y - lastY;
+      var navEl = document.getElementById("nav");
+      var menuOpen = navEl && navEl.classList.contains("open");
+      var interacting = siteHeader.matches(":hover") || siteHeader.contains(document.activeElement);
+
+      siteHeader.classList.toggle("is-scrolled", y > 36);
+
+      if (y <= 120 || menuOpen || interacting) {
+        siteHeader.classList.remove("is-hidden");
+      } else if (delta > 8) {
+        siteHeader.classList.add("is-hidden");
+      } else if (delta < -6) {
+        siteHeader.classList.remove("is-hidden");
+      }
+
+      lastY = y < 0 ? 0 : y;
+      ticking = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
+    }, { passive: true });
+    updateHeader();
+  }
 
   /* ---------- Hidratar enlaces y textos de contacto centralizados ---------- */
   document.querySelectorAll("[data-contact]").forEach(function (el) {

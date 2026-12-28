@@ -1,21 +1,36 @@
-/* TS&P — Propuesta de rediseño · JS compartido
-   Inyecta header/footer (así se editan en un solo lugar), íconos SVG,
-   menú móvil, animaciones de entrada y el formulario de cotización → WhatsApp. */
+/* TS&P — Sitio web institucional · JS compartido
+   Centraliza datos de contacto y redes sociales (objeto SITE), inyecta header/footer,
+   hidrata enlaces de contacto en todas las páginas, íconos SVG, menú móvil,
+   animaciones de entrada y formulario de cotización (WhatsApp / Correo / Endpoint). */
 
 (function () {
   "use strict";
 
-  /* ---------- Datos de contacto (editar aquí) ---------- */
+  /* ---------- Configuración centralizada (editar aquí una sola vez) ---------- */
   var SITE = {
+    brand: "TS&P Total Security & Protection",
     phone: "02 2 558 424",
     phoneHref: "+59322558424",
     whatsapp: "098 339 3462",
     whatsappNumber: "593983393462",
     email: "info@tspseguridadprivada.com",
+    privacyEmail: "info@tspseguridadprivada.com",
     address: "Reina Victoria y Av. Colón, esquina. Edif. Banco de Guayaquil, Of. 1003",
     city: "Quito, Ecuador",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Edificio Banco de Guayaquil Reina Victoria y Av. Colón Quito"),
-    hours: "Atención 24/7 · Oficina: lunes a viernes"
+    hours: "Atención 24/7 · Oficina: lunes a viernes",
+    /* Cuando dispongan de un backend o servicio de formularios (Formspree, Web3Forms, PHP),
+       colocar la URL aquí para enviar solicitudes de cotización directo por correo sin abrir el cliente mailto:. */
+    formEndpoint: "",
+    /* Completar las URLs oficiales cuando Gerencia las confirme; los enlaces vacíos no se muestran. */
+    socials: [
+      { id: "facebook", label: "Facebook", url: "" },
+      { id: "instagram", label: "Instagram", url: "" },
+      { id: "linkedin", label: "LinkedIn", url: "" },
+      { id: "tiktok", label: "TikTok", url: "" },
+      { id: "youtube", label: "YouTube", url: "" },
+      { id: "x", label: "X", url: "" }
+    ]
   };
   var WA_BASE = "https://wa.me/" + SITE.whatsappNumber;
 
@@ -54,6 +69,12 @@
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
     whatsapp: '<path d="M3 21l1.6-4.8A9 9 0 1112 21a9 9 0 01-4.2-1L3 21z"/><path d="M9 8.5c0 3.3 2.7 6 6 6l1.2-1.6-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/>',
+    facebook: '<path d="M15 3h-3a4 4 0 00-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 011-1h2V3z"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
+    linkedin: '<path d="M16 8a5 5 0 015 5v7h-4v-7a1.5 1.5 0 00-3 0v7h-4v-7a5 5 0 016-5z"/><rect x="3" y="9" width="4" height="11"/><circle cx="5" cy="5" r="2"/>',
+    tiktok: '<path d="M14 3v11a4 4 0 11-3-3.87V6.5"/><path d="M14 3a5 5 0 005 5"/>',
+    youtube: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5v-5z"/>',
+    x: '<path d="M4 4l16 16M20 4L4 20"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
@@ -63,6 +84,18 @@
   function svg(name, extra) {
     var body = ICONS[name] || ICONS.shield;
     return '<svg class="icon' + (extra ? " " + extra : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function renderSocials(cls) {
+    var activeSocials = (SITE.socials || []).filter(function (s) {
+      return s && typeof s.url === "string" && s.url.trim().length > 0;
+    });
+    if (!activeSocials.length) return "";
+    return '<div class="' + cls + '" aria-label="Redes sociales">' +
+      activeSocials.map(function (s) {
+        return '<a href="' + s.url.trim() + '" target="_blank" rel="noopener noreferrer" aria-label="' + s.label + '" title="' + s.label + '">' + svg(s.id) + "</a>";
+      }).join("") +
+      "</div>";
   }
 
   var BRAND_MARK =
@@ -82,14 +115,20 @@
   var page = document.body.getAttribute("data-page") || "";
   function active(key) { return page === key ? " active" : ""; }
 
+  var topbarSocials = renderSocials("topbar-socials");
+  var footerSocials = renderSocials("social-links");
+
   var headerHTML =
     '<div class="topbar"><div class="container">' +
       '<ul>' +
         '<li>' + svg("phone") + '<a href="tel:' + SITE.phoneHref + '">' + SITE.phone + '</a></li>' +
-        '<li>' + svg("whatsapp") + '<a href="' + WA_BASE + '" target="_blank" rel="noopener">' + SITE.whatsapp + '</a></li>' +
+        '<li>' + svg("whatsapp") + '<a href="' + WA_BASE + '" target="_blank" rel="noopener noreferrer">' + SITE.whatsapp + '</a></li>' +
         '<li class="hide-md">' + svg("mail") + '<a href="mailto:' + SITE.email + '">' + SITE.email + '</a></li>' +
       '</ul>' +
-      '<ul class="hide-md"><li>' + svg("clock") + SITE.hours + '</li></ul>' +
+      '<div class="topbar-right hide-md">' +
+        '<ul><li>' + svg("clock") + SITE.hours + '</li></ul>' +
+        topbarSocials +
+      '</div>' +
     '</div></div>' +
     '<header class="site-header"><div class="container">' + brand() +
       '<button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">' + svg("menu") + '</button>' +
@@ -106,7 +145,7 @@
         '<li><a class="nav-link' + active("sectores") + '" href="' + pfx + 'sectores.html">Sectores</a></li>' +
         '<li><a class="nav-link' + active("casos") + '" href="' + pfx + 'casos.html">Casos y testimonios</a></li>' +
       '</ul>' +
-      '<a class="btn btn-primary btn-sm" href="' + WA_BASE + '?text=' + encodeURIComponent("Hola TS&P, quisiera solicitar una cotización.") + '" target="_blank" rel="noopener">' + svg("whatsapp") + 'Cotizar</a>' +
+      '<a class="btn btn-primary btn-sm" href="' + WA_BASE + '?text=' + encodeURIComponent("Hola TS&P, quisiera solicitar una cotización.") + '" target="_blank" rel="noopener noreferrer">' + svg("whatsapp") + 'Cotizar</a>' +
       '</nav></div></header>';
 
   /* ---------- Footer ---------- */
@@ -115,6 +154,7 @@
       '<div class="footer-grid">' +
         '<div>' + brand() +
           '<p style="max-width:26em;font-size:.92rem">Con una sólida trayectoria en seguridad e investigaciones, velamos por tu tranquilidad, la de tu familia y la de tu empresa.</p>' +
+          footerSocials +
         '</div>' +
         '<div><h4>Servicios</h4><ul>' +
           '<li><a href="' + pfx + 'servicio-guardias.html">Guardias de seguridad</a></li>' +
@@ -127,23 +167,52 @@
           '<li><a href="' + pfx + 'sectores.html">Sectores que protegemos</a></li>' +
           '<li><a href="' + pfx + 'casos.html">Casos y testimonios</a></li>' +
           '<li><a href="' + pfx + 'index.html#cotizar">Solicitar cotización</a></li>' +
+          '<li><a href="' + pfx + 'politica-privacidad.html">Política de privacidad</a></li>' +
         '</ul></div>' +
         '<div><h4>Contacto</h4><ul class="contact-mini">' +
-          '<li>' + svg("pin") + '<a href="' + SITE.mapsUrl + '" target="_blank" rel="noopener">' + SITE.address + '<br>' + SITE.city + '</a></li>' +
+          '<li>' + svg("pin") + '<a href="' + SITE.mapsUrl + '" target="_blank" rel="noopener noreferrer">' + SITE.address + '<br>' + SITE.city + '</a></li>' +
           '<li>' + svg("phone") + '<a href="tel:' + SITE.phoneHref + '">' + SITE.phone + '</a></li>' +
-          '<li>' + svg("whatsapp") + '<a href="' + WA_BASE + '" target="_blank" rel="noopener">' + SITE.whatsapp + '</a></li>' +
+          '<li>' + svg("whatsapp") + '<a href="' + WA_BASE + '" target="_blank" rel="noopener noreferrer">' + SITE.whatsapp + '</a></li>' +
           '<li>' + svg("mail") + '<a href="mailto:' + SITE.email + '">' + SITE.email + '</a></li>' +
         '</ul></div>' +
       '</div>' +
       '<div class="footer-bottom"><span>© <span id="year"></span> TS&amp;P Total Security &amp; Protection. Todos los derechos reservados.</span>' +
-      '<span>Propuesta de rediseño · prototipo</span></div>' +
+      '<div class="footer-legal"><a href="' + pfx + 'politica-privacidad.html">Política de privacidad (LOPDP)</a><span>·</span><span>' + SITE.city + '</span></div></div>' +
     '</div></footer>' +
-    '<a class="wa-float" href="' + WA_BASE + '?text=' + encodeURIComponent("Hola TS&P, necesito información sobre sus servicios.") + '" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">' + svg("whatsapp") + '<span>Escríbenos</span></a>';
+    '<a class="wa-float" href="' + WA_BASE + '?text=' + encodeURIComponent("Hola TS&P, necesito información sobre sus servicios.") + '" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">' + svg("whatsapp") + '<span>Escríbenos</span></a>';
 
   var hSlot = document.getElementById("site-header");
   var fSlot = document.getElementById("site-footer");
   if (hSlot) hSlot.innerHTML = headerHTML;
   if (fSlot) fSlot.innerHTML = footerHTML;
+
+  /* ---------- Hidratar enlaces y textos de contacto centralizados ---------- */
+  document.querySelectorAll("[data-contact]").forEach(function (el) {
+    var type = el.getAttribute("data-contact");
+    var waText = el.getAttribute("data-wa-text");
+    if (type === "phone") {
+      el.setAttribute("href", "tel:" + SITE.phoneHref);
+    } else if (type === "whatsapp") {
+      el.setAttribute("href", waText ? WA_BASE + "?text=" + encodeURIComponent(waText) : WA_BASE);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+    } else if (type === "email") {
+      el.setAttribute("href", "mailto:" + SITE.email);
+    } else if (type === "privacy-email") {
+      el.setAttribute("href", "mailto:" + (SITE.privacyEmail || SITE.email));
+    } else if (type === "maps") {
+      el.setAttribute("href", SITE.mapsUrl);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  document.querySelectorAll("[data-site-text]").forEach(function (el) {
+    var key = el.getAttribute("data-site-text");
+    if (key && Object.prototype.hasOwnProperty.call(SITE, key) && typeof SITE[key] === "string") {
+      el.textContent = SITE[key];
+    }
+  });
 
   /* ---------- Reemplazar <i data-icon="..."> por SVG ---------- */
   document.querySelectorAll("[data-icon]").forEach(function (el) {
@@ -169,6 +238,7 @@
       if (e.target.closest("a")) {
         nav.classList.remove("open");
         document.body.style.overflow = "";
+        toggle.setAttribute("aria-expanded", "false");
         toggle.innerHTML = svg("menu");
       }
     });
@@ -196,22 +266,87 @@
     });
   });
 
-  /* ---------- Formulario de cotización → WhatsApp ---------- */
+  /* ---------- Formulario de cotización (WhatsApp + Correo / Endpoint) ---------- */
   var form = document.getElementById("quote-form");
   if (form) {
+    var statusEl = document.getElementById("form-status");
+    var emailBtn = document.getElementById("quote-email-btn");
+
+    function showStatus(msg, isError) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = "form-status" + (isError ? " is-error" : " is-ok");
+    }
+
+    function buildPayload() {
+      var d = new FormData(form);
+      if ((d.get("website") || "").toString().trim() !== "") return null; // Honeypot anti-bot
+      return {
+        nombre: (d.get("nombre") || "-").toString().trim(),
+        telefono: (d.get("telefono") || "-").toString().trim(),
+        correo: (d.get("correo") || "-").toString().trim(),
+        empresa: (d.get("empresa") || "-").toString().trim(),
+        servicio: (d.get("servicio") || "-").toString().trim(),
+        detalle: (d.get("detalle") || "-").toString().trim()
+      };
+    }
+
+    function formatMessage(p) {
+      return [
+        "Hola TS&P, quisiera solicitar una cotización.",
+        "",
+        "Nombre: " + p.nombre,
+        "Teléfono: " + p.telefono,
+        "Correo: " + p.correo,
+        "Empresa/Lugar: " + p.empresa,
+        "Servicio: " + p.servicio,
+        "Detalle: " + p.detalle
+      ].join("\n");
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var d = new FormData(form);
-      var lines = [
-        "Hola TS&P, quisiera una cotización.",
-        "",
-        "Nombre: " + (d.get("nombre") || "-"),
-        "Empresa/Lugar: " + (d.get("empresa") || "-"),
-        "Servicio: " + (d.get("servicio") || "-"),
-        "Teléfono: " + (d.get("telefono") || "-"),
-        "Detalle: " + (d.get("detalle") || "-")
-      ];
-      window.open(WA_BASE + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      if (!form.reportValidity()) return;
+      var p = buildPayload();
+      if (!p) return;
+      var text = formatMessage(p);
+      window.open(WA_BASE + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      showStatus("Se abrió WhatsApp con los datos de tu solicitud.", false);
     });
+
+    if (emailBtn) {
+      emailBtn.addEventListener("click", function () {
+        if (!form.reportValidity()) return;
+        var p = buildPayload();
+        if (!p) return;
+
+        if (SITE.formEndpoint && SITE.formEndpoint.trim().length > 0) {
+          emailBtn.disabled = true;
+          showStatus("Enviando solicitud por correo…", false);
+          fetch(SITE.formEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(p)
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              form.reset();
+              showStatus("Solicitud enviada correctamente. Un asesor te contactará pronto.", false);
+            })
+            .catch(function () {
+              showStatus("No se pudo enviar automáticamente. Puedes intentarlo por WhatsApp o escribirnos a " + SITE.email + ".", true);
+            })
+            .finally(function () {
+              emailBtn.disabled = false;
+            });
+          return;
+        }
+
+        var subject = "Solicitud de cotización — " + p.servicio + " (" + p.nombre + ")";
+        var mailto = "mailto:" + SITE.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(formatMessage(p));
+        window.location.href = mailto;
+        showStatus("Se abrió tu cliente de correo dirigido a " + SITE.email + ".", false);
+      });
+    }
   }
 })();

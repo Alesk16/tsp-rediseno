@@ -6,6 +6,19 @@
   <title>TS&amp;P | Seguridad privada, polígrafo e investigaciones en Quito</title>
   <meta name="description" content="TS&P Total Security & Protection: guardias de seguridad, escoltas, evaluación de confianza (polígrafo) e investigaciones privadas en Quito. Tranquilidad a cada paso.">
   <meta name="theme-color" content="#070a3e">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="canonical" href="https://tspseguridadprivada.com/pages/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_EC">
+  <meta property="og:site_name" content="TS&P Total Security & Protection">
+  <meta property="og:title" content="TS&P | Seguridad privada, polígrafo e investigaciones en Quito">
+  <meta property="og:description" content="Guardias de seguridad, escoltas, evaluación de confianza (polígrafo) e investigaciones privadas en Quito. Tranquilidad a cada paso.">
+  <meta property="og:url" content="https://tspseguridadprivada.com/pages/index.html">
+  <meta property="og:image" content="https://tspseguridadprivada.com/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TS&P | Seguridad privada, polígrafo e investigaciones en Quito">
+  <meta name="twitter:description" content="Guardias de seguridad, escoltas, evaluación de confianza (polígrafo) e investigaciones privadas en Quito.">
+  <meta name="twitter:image" content="https://tspseguridadprivada.com/assets/og-cover.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -179,34 +192,47 @@
           <div class="section-head" style="margin-bottom:0">
             <span class="kicker">Cotiza hoy</span>
             <h2>¿Te interesan nuestros servicios?</h2>
-            <p>Cuéntanos qué necesitas y un asesor te responderá por WhatsApp. Sin compromiso.</p>
+            <p>Cuéntanos qué necesitas y un asesor te responderá por WhatsApp o correo electrónico. Sin compromiso.</p>
           </div>
           <ul class="contact-list">
-            <li><div class="card-icon"><i data-icon="phone"></i></div><div><small>Teléfono</small><a href="tel:+59322558424">02 2 558 424</a></div></li>
-            <li><div class="card-icon"><i data-icon="whatsapp"></i></div><div><small>WhatsApp</small><a href="https://wa.me/593983393462" target="_blank" rel="noopener">098 339 3462</a></div></li>
-            <li><div class="card-icon"><i data-icon="mail"></i></div><div><small>Email</small><a href="mailto:info@tspseguridadprivada.com">info@tspseguridadprivada.com</a></div></li>
-            <li><div class="card-icon"><i data-icon="pin"></i></div><div><small>Oficina</small><a href="https://www.google.com/maps/search/?api=1&query=Edificio+Banco+de+Guayaquil+Reina+Victoria+y+Av.+Col%C3%B3n+Quito" target="_blank" rel="noopener">Reina Victoria y Av. Colón, esquina. Edif. Banco de Guayaquil, Of. 1003</a></div></li>
+            <li><div class="card-icon"><i data-icon="phone"></i></div><div><small>Teléfono</small><a data-contact="phone" href="tel:+59322558424"><span data-site-text="phone">02 2 558 424</span></a></div></li>
+            <li><div class="card-icon"><i data-icon="whatsapp"></i></div><div><small>WhatsApp</small><a data-contact="whatsapp" href="https://wa.me/593983393462" target="_blank" rel="noopener noreferrer"><span data-site-text="whatsapp">098 339 3462</span></a></div></li>
+            <li><div class="card-icon"><i data-icon="mail"></i></div><div><small>Email</small><a data-contact="email" href="mailto:info@tspseguridadprivada.com"><span data-site-text="email">info@tspseguridadprivada.com</span></a></div></li>
+            <li><div class="card-icon"><i data-icon="pin"></i></div><div><small>Oficina</small><a data-contact="maps" href="https://www.google.com/maps/search/?api=1&query=Edificio+Banco+de+Guayaquil+Reina+Victoria+y+Av.+Col%C3%B3n+Quito" target="_blank" rel="noopener noreferrer"><span data-site-text="address">Reina Victoria y Av. Colón, esquina. Edif. Banco de Guayaquil, Of. 1003</span></a></div></li>
           </ul>
         </div>
         <form class="panel form reveal d2" id="quote-form">
+          <div class="form-hp" aria-hidden="true">
+            <label for="website">No llenar este campo</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="form-row">
             <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required autocomplete="name" placeholder="Tu nombre"></div>
             <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" required autocomplete="tel" placeholder="09X XXX XXXX"></div>
           </div>
           <div class="form-row">
+            <div class="field"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" placeholder="nombre@empresa.com"></div>
             <div class="field"><label for="empresa">Empresa o lugar</label><input id="empresa" name="empresa" placeholder="Nombre de la empresa o dirección"></div>
-            <div class="field"><label for="servicio">Servicio de interés</label>
-              <select id="servicio" name="servicio">
-                <option>Guardias de seguridad</option>
-                <option>Escolta y protección personal</option>
-                <option>Evaluación de confianza (polígrafo)</option>
-                <option>Investigaciones privadas</option>
-                <option>Aún no lo sé, necesito asesoría</option>
-              </select>
-            </div>
+          </div>
+          <div class="field"><label for="servicio">Servicio de interés</label>
+            <select id="servicio" name="servicio">
+              <option>Guardias de seguridad</option>
+              <option>Escolta y protección personal</option>
+              <option>Evaluación de confianza (polígrafo)</option>
+              <option>Investigaciones privadas</option>
+              <option>Aún no lo sé, necesito asesoría</option>
+            </select>
           </div>
           <div class="field"><label for="detalle">Cuéntanos tu necesidad</label><textarea id="detalle" name="detalle" placeholder="Ej.: necesito 2 guardias para turno nocturno en una bodega…"></textarea></div>
-          <button class="btn btn-primary btn-block" type="submit"><i data-icon="whatsapp"></i> Enviar por WhatsApp</button>
+          <label class="form-consent">
+            <input type="checkbox" name="privacidad" required>
+            <span>Autorizo el tratamiento de mis datos personales para atender esta consulta conforme a la <a href="politica-privacidad.html">Política de privacidad (LOPDP)</a>.</span>
+          </label>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-block" type="submit"><i data-icon="whatsapp"></i> Enviar por WhatsApp</button>
+            <button class="btn btn-ghost btn-block" type="button" id="quote-email-btn"><i data-icon="mail"></i> Enviar por correo</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           <p class="form-note"><i data-icon="lock"></i> Tu información es confidencial y solo se usa para responder tu consulta.</p>
         </form>
       </div>
